@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Psyrofories – Platform edukasi psikologi interaktif untuk memahami kesehatan mental, tokoh psikologi, mood tracker, journaling, dan latihan mindfulness.">
+<title>Psyrofories – Psychology for Curious Minds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS RESET & VARIABLES ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue-100: #DFF3FF;
+  --blue-200: #A7D8FF;
+  --blue-300: #7EC8FD;
+  --blue-400: #4BA3E3;
+  --blue-500: #2C7BE5;
+  --blue-600: #2C5282;
+  --blue-700: #1A365D;
+  --white: #FFFFFF;
+  --gray-50: #F7FAFC;
+  --gray-100: #EDF2F7;
+  --gray-200: #E2E8F0;
+  --gray-300: #CBD5E0;
+  --gray-500: #718096;
+  --gray-600: #4A5568;
+  --gray-700: #2D3748;
+  --gray-800: #1A202C;
+  --success: #48BB78;
+  --warning: #F6AD55;
+  --danger: #FC8181;
+  --purple: #9F7AEA;
+  --pink: #F687B3;
+  --teal: #4FD1C5;
+  --glass-bg: rgba(255,255,255,0.18);
+  --glass-border: rgba(255,255,255,0.35);
+  --shadow-sm: 0 2px 12px rgba(44,82,130,0.08);
+  --shadow-md: 0 8px 32px rgba(44,82,130,0.14);
+  --shadow-lg: 0 20px 60px rgba(44,82,130,0.20);
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --radius-xl: 40px;
+  --transition: 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #EBF8FF 0%, #DFF3FF 30%, #EEF2FF 60%, #F0FFF4 100%);
+  min-height: 100vh;
+  color: var(--gray-700);
+  overflow-x: hidden;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-track { background: var(--blue-100); }
+::-webkit-scrollbar-thumb { background: var(--blue-400); border-radius: 10px; }
+
+/* ===== LOADING SCREEN ===== */
+#loading-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(135deg, #2C5282 0%, #2C7BE5 50%, #4BA3E3 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+#loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-logo { font-size: 2.6rem; font-weight: 900; color: white; letter-spacing: -1px; margin-bottom: 8px; }
+.loader-logo span { color: var(--blue-200); }
+.loader-sub { color: rgba(255,255,255,0.7); font-size: 0.95rem; margin-bottom: 40px; }
+.loader-bar { width: 200px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden; }
+.loader-progress { height: 100%; background: white; border-radius: 10px; animation: loadProgress 1.8s ease forwards; }
+@keyframes loadProgress { from { width: 0%; } to { width: 100%; } }
+
+/* ===== NAVBAR ===== */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 0 24px;
+  transition: var(--transition);
+}
+#navbar.scrolled {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 68px;
+}
+.nav-logo { font-size: 1.5rem; font-weight: 900; color: var(--blue-600); letter-spacing: -0.5px; text-decoration: none; }
+.nav-logo span { color: var(--blue-400); }
+.nav-links { display: flex; gap: 4px; align-items: center; }
+.nav-links a {
+  text-decoration: none; color: var(--gray-600); font-size: 0.85rem; font-weight: 500;
+  padding: 7px 12px; border-radius: var(--radius-sm); transition: var(--transition);
+}
+.nav-links a:hover { background: var(--blue-100); color: var(--blue-600); }
+.nav-cta {
+  background: linear-gradient(135deg, var(--blue-500), var(--blue-600)) !important;
+  color: white !important; padding: 8px 18px !important; border-radius: var(--radius-sm) !important;
+}
+.nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(44,123,229,0.4) !important; background: var(--blue-100) !important; color: white !important;}
+.hamburger {
+  display: none; flex-direction: column; gap: 5px; cursor: pointer;
+  padding: 6px; border-radius: 8px; transition: var(--transition);
+}
+.hamburger span { width: 24px; height: 2.5px; background: var(--blue-600); border-radius: 3px; transition: var(--transition); display: block; }
+.hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+.mobile-menu {
+  display: none; position: fixed; top: 68px; left: 0; right: 0;
+  background: rgba(255,255,255,0.97); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--gray-200); z-index: 999;
+  flex-direction: column; padding: 12px 24px 20px;
+  box-shadow: var(--shadow-md);
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  text-decoration: none; color: var(--gray-600); font-size: 0.95rem; font-weight: 500;
+  padding: 12px 0; border-bottom: 1px solid var(--gray-100); transition: var(--transition);
+}
+.mobile-menu a:last-child { border-bottom: none; }
+.mobile-menu a:hover { color: var(--blue-600); padding-left: 8px; }
+
+/* ===== SECTIONS & LAYOUT ===== */
+section { padding: 90px 24px 60px; max-width: 1200px; margin: 0 auto; }
+.section-full { max-width: 100%; }
+.section-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--blue-100); color: var(--blue-600); font-size: 0.8rem; font-weight: 600;
+  padding: 6px 16px; border-radius: 50px; margin-bottom: 16px; letter-spacing: 0.5px; text-transform: uppercase;
+}
+.section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--blue-700); line-height: 1.2; margin-bottom: 12px; }
+.section-desc { color: var(--gray-500); font-size: 1.05rem; max-width: 580px; line-height: 1.7; margin-bottom: 48px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+
+/* ===== GLASS CARD ===== */
+.glass-card {
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+}
+.glass-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: var(--blue-200); }
+
+/* ===== FADE-IN ANIMATION ===== */
+.fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+.fade-in-delay-1 { transition-delay: 0.1s; }
+.fade-in-delay-2 { transition-delay: 0.2s; }
+.fade-in-delay-3 { transition-delay: 0.3s; }
+.fade-in-delay-4 { transition-delay: 0.4s; }
+
+/* ===== HERO SECTION ===== */
+#hero {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 100px 24px 60px; position: relative; overflow: hidden; max-width: 100%;
+  background: linear-gradient(160deg, #EBF8FF 0%, #DFF3FF 40%, #EEF2FF 100%);
+}
+.hero-bg-blobs { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.blob {
+  position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.45; animation: blobFloat 8s ease-in-out infinite;
+}
+.blob-1 { width: 500px; height: 500px; background: radial-gradient(circle, #A7D8FF, transparent); top: -100px; left: -100px; animation-delay: 0s; }
+.blob-2 { width: 400px; height: 400px; background: radial-gradient(circle, #C3DAFE, transparent); top: 20%; right: -80px; animation-delay: -3s; }
+.blob-3 { width: 350px; height: 350px; background: radial-gradient(circle, #BEE3F8, transparent); bottom: -60px; left: 30%; animation-delay: -6s; }
+@keyframes blobFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(20px, -20px) scale(1.05); }
+  66% { transform: translate(-15px, 15px) scale(0.96); }
+}
+.hero-content { position: relative; z-index: 1; max-width: 800px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.8); backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border); border-radius: 50px;
+  padding: 8px 20px; font-size: 0.85rem; color: var(--blue-600); font-weight: 600;
+  margin-bottom: 28px; box-shadow: var(--shadow-sm);
+  animation: fadeDown 0.8s ease 0.3s both;
+}
+.hero-badge::before { content: '✦'; color: var(--blue-400); }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  color: var(--blue-700); line-height: 1.1;
+  margin-bottom: 16px;
+  animation: fadeUp 0.9s ease 0.5s both;
+}
+.hero-title .highlight {
+  background: linear-gradient(135deg, var(--blue-500), var(--blue-300));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  font-style: italic;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+.hero-tagline {
+  font-size: clamp(1.1rem, 2.5vw, 1.35rem); color: var(--gray-500); margin-bottom: 12px; font-weight: 300;
+  animation: fadeUp 0.9s ease 0.7s both;
+}
+.hero-desc { color: var(--gray-500); font-size: 0.98rem; line-height: 1.7; max-width: 540px; margin: 0 auto 40px; animation: fadeUp 0.9s ease 0.9s both; }
+.hero-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.9s ease 1.1s both; }
+.btn-primary {
+  padding: 14px 32px; border-radius: var(--radius-sm); font-weight: 600; font-size: 1rem;
+  background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
+  color: white; border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  transition: var(--transition); box-shadow: 0 4px 20px rgba(44,123,229,0.35);
+}
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 35px rgba(44,123,229,0.5); }
+.btn-secondary {
+  padding: 14px 32px; border-radius: var(--radius-sm); font-weight: 600; font-size: 1rem;
+  background: rgba(255,255,255,0.8); color: var(--blue-600); border: 2px solid var(--blue-200);
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  transition: var(--transition); backdrop-filter: blur(10px);
+}
+.btn-secondary:hover { background: var(--blue-100); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.hero-stats { display: flex; gap: 40px; justify-content: center; margin-top: 56px; flex-wrap: wrap; animation: fadeUp 0.9s ease 1.3s both; }
+.hero-stat { text-align: center; }
+.hero-stat-num { font-size: 1.8rem; font-weight: 800; color: var(--blue-600); display: block; }
+.hero-stat-label { font-size: 0.82rem; color: var(--gray-500); font-weight: 400; }
+.scroll-indicator {
+  position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: var(--gray-400); font-size: 0.8rem; animation: bounce 2s ease infinite;
+}
+.scroll-indicator::after { content: ''; width: 1px; height: 40px; background: linear-gradient(to bottom, var(--blue-300), transparent); }
+@keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+/* ===== QUOTE BANNER ===== */
+#quote-section {
+  padding: 60px 24px; max-width: 100%;
+  background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-500) 100%);
+  position: relative; overflow: hidden;
+}
+#quote-section::before {
+  content: '"'; position: absolute; top: -20px; left: 30px;
+  font-size: 16rem; color: rgba(255,255,255,0.06); font-family: 'Playfair Display', serif; line-height: 1;
+}
+.quote-inner { max-width: 900px; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
+#daily-quote { font-family: 'Playfair Display', serif; font-size: clamp(1.3rem, 3vw, 1.9rem); color: white; line-height: 1.5; margin-bottom: 16px; font-style: italic; }
+#quote-author { color: var(--blue-200); font-size: 0.95rem; font-weight: 500; }
+.quote-refresh-btn {
+  margin-top: 24px; padding: 10px 24px; background: rgba(255,255,255,0.15); color: white;
+  border: 1px solid rgba(255,255,255,0.3); border-radius: 50px; cursor: pointer; font-size: 0.88rem;
+  transition: var(--transition); backdrop-filter: blur(8px);
+}
+.quote-refresh-btn:hover { background: rgba(255,255,255,0.25); transform: scale(1.03); }
+
+/* ===== MENTAL HEALTH EDUCATION ===== */
+.edu-card {
+  padding: 32px; border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.75); backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border); box-shadow: var(--shadow-md);
+  transition: var(--transition); position: relative; overflow: hidden;
+}
+.edu-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+.edu-card.blue::before { background: linear-gradient(90deg, var(--blue-400), var(--blue-300)); }
+.edu-card.purple::before { background: linear-gradient(90deg, var(--purple), #B794F4); }
+.edu-card.teal::before { background: linear-gradient(90deg, var(--teal), #81E6D9); }
+.edu-card.pink::before { background: linear-gradient(90deg, var(--pink), #FBB6CE); }
+.edu-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.edu-icon { font-size: 2.5rem; margin-bottom: 16px; }
+.edu-title { font-size: 1.15rem; font-weight: 700; color: var(--blue-700); margin-bottom: 10px; }
+.edu-text { color: var(--gray-500); font-size: 0.9rem; line-height: 1.75; }
+.edu-tips { margin-top: 16px; }
+.edu-tip {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 0;
+  border-bottom: 1px solid var(--gray-100); font-size: 0.88rem; color: var(--gray-600);
+}
+.edu-tip:last-child { border-bottom: none; }
+.edu-tip-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+/* ===== MYTHS VS FACTS ===== */
+.myth-card {
+  background: rgba(255,255,255,0.75); backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md); overflow: hidden; transition: var(--transition);
+}
+.myth-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+.myth-header { padding: 16px 22px; display: flex; align-items: center; gap: 12px; }
+.myth-header.myth-side { background: linear-gradient(135deg, #FFF5F5, #FED7D7); }
+.myth-header.fact-side { background: linear-gradient(135deg, #F0FFF4, #C6F6D5); }
+.myth-header-icon { font-size: 1.6rem; }
+.myth-header-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.myth-header.myth-side .myth-header-label { color: #C53030; }
+.myth-header.fact-side .myth-header-label { color: #276749; }
+.myth-body { padding: 20px 22px; }
+.myth-text { font-size: 0.9rem; line-height: 1.7; color: var(--gray-600); }
+
+/* ===== PSYCHOLOGISTS ===== */
+.psychologist-card {
+  background: rgba(255,255,255,0.75); backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-md);
+  padding: 28px 24px; text-align: center; cursor: pointer; transition: var(--transition);
+  box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+}
+.psychologist-card::before {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 0;
+  background: linear-gradient(to top, var(--blue-100), transparent);
+  transition: height 0.4s ease;
+}
+.psychologist-card:hover::before { height: 100%; }
+.psychologist-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); border-color: var(--blue-200); }
+.psych-avatar {
+  width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, var(--blue-200), var(--blue-400));
+  display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+  font-size: 2.8rem; border: 3px solid var(--glass-border);
+  box-shadow: 0 4px 20px rgba(44,123,229,0.2); position: relative; z-index: 1;
+}
+.psych-name { font-size: 1.05rem; font-weight: 700; color: var(--blue-700); margin-bottom: 4px; position: relative; z-index: 1; }
+.psych-era { font-size: 0.8rem; color: var(--gray-400); margin-bottom: 10px; position: relative; z-index: 1; }
+.psych-theory {
+  font-size: 0.82rem; font-weight: 600; color: var(--blue-600);
+  background: var(--blue-100); padding: 5px 14px; border-radius: 50px;
+  display: inline-block; position: relative; z-index: 1;
+}
+.view-more-btn {
+  margin-top: 12px; font-size: 0.82rem; color: var(--blue-500); font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; position: relative; z-index: 1;
+  transition: var(--transition);
+}
+.psychologist-card:hover .view-more-btn { color: var(--blue-700); gap: 10px; }
+
+/* ===== PSYCHOLOGICAL DISORDERS ===== */
+.disorder-card {
+  background: rgba(255,255,255,0.75); backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-md);
+  padding: 28px; box-shadow: var(--shadow-md); transition: var(--transition);
+  position: relative; overflow: hidden;
+}
+.disorder-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.disorder-icon-wrap {
+  width: 60px; height: 60px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+  font-size: 1.9rem; margin-bottom: 18px;
+}
+.disorder-icon-wrap.anxiety { background: linear-gradient(135deg, #FEF9C3, #FEF08A); }
+.disorder-icon-wrap.depression { background: linear-gradient(135deg, #EDE9FE, #DDD6FE); }
+.disorder-icon-wrap.ocd { background: linear-gradient(135deg, #DCFCE7, #BBF7D0); }
+.disorder-icon-wrap.adhd { background: linear-gradient(135deg, #FFE4E6, #FECDD3); }
+.disorder-name { font-size: 1.15rem; font-weight: 700; color: var(--blue-700); margin-bottom: 6px; }
+.disorder-full { font-size: 0.78rem; color: var(--gray-400); margin-bottom: 12px; font-weight: 500; }
+.disorder-desc { font-size: 0.88rem; color: var(--gray-600); line-height: 1.7; margin-bottom: 18px; }
+.disorder-symptoms h4 { font-size: 0.82rem; font-weight: 700; color: var(--gray-700); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.symptom-list { list-style: none; }
+.symptom-list li { font-size: 0.85rem; color: var(--gray-600); padding: 4px 0; padding-left: 18px; position: relative; }
+.symptom-list li::before { content: '•'; position: absolute; left: 0; color: var(--blue-400); font-weight: 700; }
+.disorder-severity { margin-top: 18px; }
+.severity-label { font-size: 0.78rem; color: var(--gray-500); margin-bottom: 6px; font-weight: 500; }
+.severity-bar { height: 6px; background: var(--gray-200); border-radius: 10px; overflow: hidden; }
+.severity-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--blue-300), var(--blue-500)); }
+
+/* ===== MOOD TRACKER ===== */
+#mood-section { background: none; }
+.mood-wrapper {
+  background: rgba(255,255,255,0.7); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  padding: 48px 40px; box-shadow: var(--shadow-lg);
+}
+.mood-emojis { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 36px; }
+.mood-emoji-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background: none; border: 2px solid var(--glass-border); border-radius: var(--radius-md);
+  padding: 16px 18px; cursor: pointer; transition: var(--transition); background: rgba(255,255,255,0.5);
+  min-width: 80px;
+}
+.mood-emoji-btn:hover { transform: scale(1.12); border-color: var(--blue-300); background: var(--blue-100); }
+.mood-emoji-btn.active { border-color: var(--blue-500); background: var(--blue-100); transform: scale(1.12); box-shadow: 0 0 0 3px rgba(44,123,229,0.15); }
+.mood-emoji { font-size: 2.4rem; }
+.mood-label { font-size: 0.75rem; font-weight: 600; color: var(--gray-600); }
+.mood-note-area {
+  width: 100%; padding: 16px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-size: 0.92rem; resize: vertical; min-height: 100px;
+  color: var(--gray-700); background: rgba(255,255,255,0.8); transition: var(--transition);
+  margin-bottom: 16px;
+}
+.mood-note-area:focus { outline: none; border-color: var(--blue-400); box-shadow: 0 0 0 3px rgba(44,123,229,0.12); }
+.mood-save-btn {
+  padding: 13px 32px; background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
+  color: white; border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: 1rem; font-weight: 600;
+  transition: var(--transition); box-shadow: 0 4px 16px rgba(44,123,229,0.3);
+}
+.mood-save-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(44,123,229,0.45); }
+.mood-history { margin-top: 40px; }
+.mood-history h3 { font-size: 1.1rem; font-weight: 700; color: var(--blue-700); margin-bottom: 20px; }
+.mood-log-item {
+  display: flex; align-items: center; gap: 16px;
+  background: rgba(255,255,255,0.8); border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 10px; transition: var(--transition);
+}
+.mood-log-item:hover { border-color: var(--blue-200); background: var(--blue-100); }
+.mood-log-emoji { font-size: 1.8rem; }
+.mood-log-info { flex: 1; }
+.mood-log-mood { font-weight: 600; color: var(--blue-700); font-size: 0.92rem; }
+.mood-log-note { font-size: 0.82rem; color: var(--gray-500); margin-top: 2px; }
+.mood-log-date { font-size: 0.78rem; color: var(--gray-400); text-align: right; }
+.mood-delete-btn { background: none; border: none; color: var(--gray-400); cursor: pointer; font-size: 1.1rem; transition: var(--transition); padding: 4px 8px; border-radius: 6px; }
+.mood-delete-btn:hover { color: var(--danger); background: #FFF5F5; }
+.mood-chart { margin-top: 32px; padding: 24px; background: rgba(255,255,255,0.6); border-radius: var(--radius-sm); border: 1px solid var(--gray-200); }
+.mood-chart h4 { font-size: 0.9rem; font-weight: 600; color: var(--blue-700); margin-bottom: 16px; }
+.mood-chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 80px; }
+.mood-bar-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mood-bar { width: 100%; border-radius: 6px 6px 0 0; background: linear-gradient(to top, var(--blue-400), var(--blue-200)); transition: height 0.6s ease; min-height: 4px; }
+.mood-bar-emoji { font-size: 0.9rem; }
+
+/* ===== MOOD RECOMMENDATION ===== */
+.mood-recommendation {
+  margin-top: 28px; padding: 24px; border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--blue-100), var(--blue-50));
+  border: 1px solid var(--blue-200); display: none;
+}
+.mood-recommendation.show { display: block; animation: fadeInUp 0.5s ease both; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.reco-title { font-size: 1rem; font-weight: 700; color: var(--blue-700); margin-bottom: 16px; }
+.reco-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.reco-item {
+  display: flex; align-items: center; gap: 8px;
+  background: white; border-radius: var(--radius-sm); padding: 10px 16px;
+  font-size: 0.88rem; color: var(--gray-700); border: 1px solid var(--blue-200);
+  box-shadow: var(--shadow-sm); transition: var(--transition);
+}
+.reco-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--blue-400); }
+
+/* ===== JOURNALING ===== */
+.journal-wrapper {
+  background: rgba(255,255,255,0.7); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  padding: 48px 40px; box-shadow: var(--shadow-lg);
+}
+.journal-form { margin-bottom: 40px; }
+.journal-title-input {
+  width: 100%; padding: 14px 18px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 600; color: var(--blue-700);
+  background: rgba(255,255,255,0.8); transition: var(--transition); margin-bottom: 12px;
+}
+.journal-title-input:focus { outline: none; border-color: var(--blue-400); box-shadow: 0 0 0 3px rgba(44,123,229,0.12); }
+.journal-content-input {
+  width: 100%; padding: 16px 18px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-size: 0.92rem; color: var(--gray-700); resize: vertical; min-height: 160px;
+  background: rgba(255,255,255,0.8); transition: var(--transition); margin-bottom: 14px; line-height: 1.7;
+}
+.journal-content-input:focus { outline: none; border-color: var(--blue-400); box-shadow: 0 0 0 3px rgba(44,123,229,0.12); }
+.journal-mood-select {
+  padding: 10px 16px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-size: 0.9rem; color: var(--gray-700);
+  background: rgba(255,255,255,0.8); cursor: pointer; transition: var(--transition);
+}
+.journal-mood-select:focus { outline: none; border-color: var(--blue-400); }
+.journal-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.journal-save-btn {
+  padding: 12px 28px; background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
+  color: white; border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.95rem; font-weight: 600;
+  transition: var(--transition); box-shadow: 0 4px 16px rgba(44,123,229,0.3);
+}
+.journal-save-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(44,123,229,0.45); }
+.journal-clear-btn {
+  padding: 12px 22px; background: rgba(255,255,255,0.8); color: var(--gray-500);
+  border: 2px solid var(--gray-200); border-radius: var(--radius-sm); cursor: pointer; font-size: 0.92rem;
+  transition: var(--transition);
+}
+.journal-clear-btn:hover { border-color: var(--danger); color: var(--danger); }
+.journal-count { font-size: 0.82rem; color: var(--gray-400); margin-left: auto; }
+.journal-entries { display: grid; gap: 18px; }
+.journal-entry {
+  background: rgba(255,255,255,0.85); border: 1px solid var(--glass-border); border-radius: var(--radius-md);
+  padding: 24px; box-shadow: var(--shadow-sm); transition: var(--transition); position: relative;
+}
+.journal-entry:hover { box-shadow: var(--shadow-md); border-color: var(--blue-200); }
+.journal-entry-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.journal-entry-title { font-size: 1rem; font-weight: 700; color: var(--blue-700); }
+.journal-entry-meta { display: flex; gap: 10px; align-items: center; }
+.journal-entry-mood { font-size: 1.3rem; }
+.journal-entry-date { font-size: 0.78rem; color: var(--gray-400); }
+.journal-entry-content { font-size: 0.9rem; color: var(--gray-600); line-height: 1.7; }
+.journal-delete-btn {
+  background: none; border: none; color: var(--gray-400); cursor: pointer; font-size: 1rem;
+  transition: var(--transition); padding: 6px 10px; border-radius: 8px;
+  position: absolute; top: 16px; right: 16px;
+}
+.journal-delete-btn:hover { color: var(--danger); background: #FFF5F5; }
+
+/* ===== MINDFULNESS ===== */
+.mindfulness-wrapper {
+  background: linear-gradient(135deg, var(--blue-700) 0%, var(--blue-600) 60%, var(--blue-500) 100%);
+  border-radius: var(--radius-lg); padding: 60px 40px; text-align: center;
+  position: relative; overflow: hidden; box-shadow: var(--shadow-lg);
+}
+.mindfulness-wrapper::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 30% 50%, rgba(167,216,255,0.15), transparent 60%),
+              radial-gradient(circle at 80% 20%, rgba(167,216,255,0.1), transparent 50%);
+}
+.mindfulness-wrapper * { position: relative; z-index: 1; }
+.breath-circle-container { display: flex; align-items: center; justify-content: center; margin: 40px 0; }
+.breath-circle {
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(167,216,255,0.15) 50%, rgba(255,255,255,0.05) 100%);
+  border: 3px solid rgba(255,255,255,0.35);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: transform 0.5s ease, box-shadow 0.5s ease;
+  box-shadow: 0 0 60px rgba(167,216,255,0.2);
+}
+.breath-circle.expand { transform: scale(1.5); box-shadow: 0 0 100px rgba(167,216,255,0.4); }
+.breath-circle.hold { transform: scale(1.5); box-shadow: 0 0 100px rgba(255,255,255,0.3); }
+.breath-circle.shrink { transform: scale(1); box-shadow: 0 0 40px rgba(167,216,255,0.1); }
+.breath-text { color: white; font-size: 1.1rem; font-weight: 600; }
+.breath-count { color: rgba(255,255,255,0.7); font-size: 2.5rem; font-weight: 800; line-height: 1; }
+.breath-phase { color: rgba(255,255,255,0.9); font-size: 0.88rem; font-weight: 500; margin-top: 4px; }
+.breath-controls { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.breath-start-btn {
+  padding: 14px 36px; background: rgba(255,255,255,0.2); color: white;
+  border: 2px solid rgba(255,255,255,0.4); border-radius: var(--radius-sm); cursor: pointer;
+  font-size: 1rem; font-weight: 700; transition: var(--transition); backdrop-filter: blur(10px);
+}
+.breath-start-btn:hover { background: rgba(255,255,255,0.3); transform: scale(1.04); }
+.breath-stop-btn {
+  padding: 14px 28px; background: rgba(252,129,129,0.25); color: white;
+  border: 2px solid rgba(252,129,129,0.4); border-radius: var(--radius-sm); cursor: pointer;
+  font-size: 1rem; font-weight: 700; transition: var(--transition); backdrop-filter: blur(10px); display: none;
+}
+.breath-stop-btn:hover { background: rgba(252,129,129,0.4); transform: scale(1.04); }
+.breath-progress { margin-top: 32px; }
+.breath-progress-label { color: rgba(255,255,255,0.7); font-size: 0.85rem; margin-bottom: 8px; }
+.breath-progress-bar { height: 6px; background: rgba(255,255,255,0.15); border-radius: 10px; overflow: hidden; max-width: 300px; margin: 0 auto; }
+.breath-progress-fill { height: 100%; background: linear-gradient(90deg, rgba(167,216,255,0.8), white); border-radius: 10px; transition: width 1s linear; }
+.breath-cycles-display { color: rgba(255,255,255,0.6); font-size: 0.82rem; margin-top: 10px; }
+
+/* ===== QUIZ ===== */
+.quiz-wrapper {
+  background: rgba(255,255,255,0.7); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  padding: 48px 40px; box-shadow: var(--shadow-lg);
+}
+.quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: wrap; gap: 12px; }
+.quiz-progress-text { font-size: 0.88rem; color: var(--gray-500); font-weight: 500; }
+.quiz-progress-bar-outer { height: 8px; background: var(--gray-200); border-radius: 10px; overflow: hidden; margin-bottom: 32px; }
+.quiz-progress-bar-inner { height: 100%; background: linear-gradient(90deg, var(--blue-400), var(--blue-600)); border-radius: 10px; transition: width 0.5s ease; }
+.quiz-question { font-size: 1.2rem; font-weight: 700; color: var(--blue-700); margin-bottom: 28px; line-height: 1.5; }
+.quiz-options { display: grid; gap: 12px; }
+.quiz-option {
+  padding: 16px 22px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 0.92rem; color: var(--gray-700); font-weight: 500;
+  transition: var(--transition); background: rgba(255,255,255,0.7); text-align: left; display: block; width: 100%;
+}
+.quiz-option:hover { border-color: var(--blue-400); background: var(--blue-100); transform: translateX(6px); color: var(--blue-700); }
+.quiz-option.correct { border-color: var(--success); background: #F0FFF4; color: #276749; pointer-events: none; }
+.quiz-option.wrong { border-color: var(--danger); background: #FFF5F5; color: #C53030; pointer-events: none; }
+.quiz-option.disabled { pointer-events: none; opacity: 0.7; }
+.quiz-feedback {
+  margin-top: 20px; padding: 16px 20px; border-radius: var(--radius-sm);
+  font-size: 0.9rem; line-height: 1.6; font-weight: 500; display: none;
+}
+.quiz-feedback.show { display: block; animation: fadeInUp 0.4s ease; }
+.quiz-feedback.correct { background: #F0FFF4; border: 1px solid #9AE6B4; color: #276749; }
+.quiz-feedback.wrong { background: #FFF5F5; border: 1px solid #FEB2B2; color: #C53030; }
+.quiz-next-btn {
+  margin-top: 20px; padding: 13px 28px; background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
+  color: white; border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.95rem; font-weight: 600;
+  transition: var(--transition); display: none; box-shadow: 0 4px 16px rgba(44,123,229,0.3);
+}
+.quiz-next-btn.show { display: inline-block; animation: fadeInUp 0.4s ease; }
+.quiz-next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(44,123,229,0.45); }
+.quiz-result {
+  text-align: center; padding: 40px; display: none;
+}
+.quiz-result.show { display: block; animation: fadeInUp 0.6s ease; }
+.quiz-result-score { font-size: 4rem; font-weight: 900; color: var(--blue-600); line-height: 1; margin-bottom: 8px; }
+.quiz-result-label { font-size: 1.4rem; font-weight: 700; color: var(--blue-700); margin-bottom: 12px; }
+.quiz-result-desc { color: var(--gray-500); font-size: 0.95rem; line-height: 1.7; max-width: 420px; margin: 0 auto 28px; }
+.quiz-restart-btn {
+  padding: 13px 32px; background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
+  color: white; border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: 1rem; font-weight: 600;
+  transition: var(--transition); box-shadow: 0 4px 16px rgba(44,123,229,0.3);
+}
+.quiz-restart-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(44,123,229,0.45); }
+.quiz-score-stars { font-size: 2rem; margin: 10px 0; }
+
+/* ===== SELF-CARE CHECKLIST ===== */
+.selfcare-wrapper {
+  background: rgba(255,255,255,0.7); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  padding: 48px 40px; box-shadow: var(--shadow-lg);
+}
+.selfcare-date { font-size: 0.88rem; color: var(--gray-500); margin-bottom: 24px; font-weight: 500; }
+.selfcare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-bottom: 32px; }
+.selfcare-item {
+  display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+  background: rgba(255,255,255,0.8); border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+  cursor: pointer; transition: var(--transition);
+}
+.selfcare-item:hover { border-color: var(--blue-300); background: var(--blue-100); }
+.selfcare-item.checked { border-color: var(--success); background: #F0FFF4; }
+.selfcare-checkbox {
+  width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--gray-300);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: var(--transition);
+}
+.selfcare-item.checked .selfcare-checkbox { background: var(--success); border-color: var(--success); }
+.selfcare-check-icon { color: white; font-size: 0.85rem; display: none; }
+.selfcare-item.checked .selfcare-check-icon { display: block; }
+.selfcare-item-text { font-size: 0.9rem; font-weight: 500; color: var(--gray-700); }
+.selfcare-item.checked .selfcare-item-text { text-decoration: line-through; color: var(--gray-400); }
+.selfcare-progress-section { text-align: center; }
+.selfcare-ring-container { position: relative; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.selfcare-ring { transform: rotate(-90deg); }
+.selfcare-ring-bg { fill: none; stroke: var(--gray-200); stroke-width: 10; }
+.selfcare-ring-progress { fill: none; stroke: url(#ringGradient); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+.selfcare-ring-text { position: absolute; text-align: center; }
+.selfcare-ring-percent { font-size: 1.8rem; font-weight: 800; color: var(--blue-600); display: block; }
+.selfcare-ring-label { font-size: 0.78rem; color: var(--gray-500); }
+.selfcare-msg { font-size: 1rem; font-weight: 600; color: var(--blue-700); }
+.selfcare-reset-btn {
+  margin-top: 20px; padding: 10px 22px; background: rgba(255,255,255,0.8); color: var(--gray-500);
+  border: 2px solid var(--gray-200); border-radius: var(--radius-sm); cursor: pointer; font-size: 0.88rem;
+  transition: var(--transition);
+}
+.selfcare-reset-btn:hover { border-color: var(--blue-300); color: var(--blue-600); }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(26,54,93,0.6); z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(6px); padding: 20px;
+  opacity: 0; visibility: hidden; transition: var(--transition);
+}
+.modal-overlay.open { opacity: 1; visibility: visible; }
+.modal-box {
+  background: rgba(255,255,255,0.97); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  padding: 48px; max-width: 580px; width: 100%; box-shadow: var(--shadow-lg);
+  transform: scale(0.92) translateY(20px); transition: var(--transition);
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+.modal-header { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 28px; }
+.modal-avatar { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; flex-shrink: 0; }
+.modal-avatar.blue { background: linear-gradient(135deg, var(--blue-200), var(--blue-400)); }
+.modal-avatar.purple { background: linear-gradient(135deg, #E9D8FD, var(--purple)); }
+.modal-avatar.teal { background: linear-gradient(135deg, #B2F5EA, var(--teal)); }
+.modal-avatar.pink { background: linear-gradient(135deg, #FED7E2, var(--pink)); }
+.modal-avatar.orange { background: linear-gradient(135deg, #FEEBC8, #ED8936); }
+.modal-avatar.green { background: linear-gradient(135deg, #C6F6D5, var(--success)); }
+.modal-title-section h2 { font-size: 1.4rem; font-weight: 800; color: var(--blue-700); margin-bottom: 4px; }
+.modal-title-section .modal-era { font-size: 0.82rem; color: var(--gray-400); margin-bottom: 8px; }
+.modal-theory-badge { background: var(--blue-100); color: var(--blue-600); font-size: 0.8rem; font-weight: 600; padding: 4px 14px; border-radius: 50px; display: inline-block; }
+.modal-close {
+  position: absolute; top: 20px; right: 20px; width: 36px; height: 36px;
+  background: var(--gray-100); border: none; border-radius: 50%; cursor: pointer;
+  font-size: 1.1rem; color: var(--gray-500); display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+}
+.modal-close:hover { background: var(--gray-200); color: var(--gray-700); }
+.modal-section { margin-bottom: 20px; }
+.modal-section h3 { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-400); margin-bottom: 8px; }
+.modal-section p { font-size: 0.92rem; color: var(--gray-600); line-height: 1.75; }
+.modal-contributions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.modal-contrib-tag { background: var(--blue-100); color: var(--blue-600); font-size: 0.8rem; font-weight: 500; padding: 5px 14px; border-radius: 50px; }
+.modal-quote-box {
+  background: linear-gradient(135deg, var(--blue-100), #EEF2FF); border-left: 4px solid var(--blue-400);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 16px 20px; margin-top: 8px;
+}
+.modal-quote-box p { font-style: italic; color: var(--blue-700); font-size: 0.95rem; line-height: 1.6; }
+
+/* ===== FOOTER ===== */
+#footer { max-width: 100%; padding: 0; }
+.footer-inner {
+  background: linear-gradient(135deg, var(--blue-700) 0%, var(--blue-600) 100%);
+  padding: 60px 40px 30px; position: relative; overflow: hidden;
+}
+.footer-inner::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 20% 50%, rgba(167,216,255,0.1), transparent 60%);
+}
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; max-width: 1200px; margin: 0 auto 40px; position: relative; z-index: 1; }
+.footer-brand .footer-logo { font-size: 1.6rem; font-weight: 900; color: white; margin-bottom: 12px; }
+.footer-brand .footer-logo span { color: var(--blue-200); }
+.footer-brand p { color: rgba(255,255,255,0.6); font-size: 0.88rem; line-height: 1.7; max-width: 280px; }
+.footer-col h4 { color: white; font-size: 0.9rem; font-weight: 700; margin-bottom: 16px; letter-spacing: 0.3px; }
+.footer-col a { display: block; color: rgba(255,255,255,0.6); font-size: 0.86rem; text-decoration: none; padding: 4px 0; transition: var(--transition); }
+.footer-col a:hover { color: var(--blue-200); padding-left: 6px; }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,0.15); padding-top: 24px; max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; position: relative; z-index: 1; flex-wrap: wrap; gap: 12px; }
+.footer-bottom p { color: rgba(255,255,255,0.45); font-size: 0.82rem; }
+.footer-heart { color: #FC8181; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 3000;
+  background: var(--blue-700); color: white; padding: 14px 22px; border-radius: var(--radius-sm);
+  font-size: 0.9rem; font-weight: 500; box-shadow: var(--shadow-lg);
+  transform: translateY(20px); opacity: 0; transition: var(--transition);
+  display: flex; align-items: center; gap: 10px; max-width: 300px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { background: #276749; }
+.toast.error { background: #C53030; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  section { padding: 70px 16px 50px; }
+  .mood-wrapper, .journal-wrapper, .mindfulness-wrapper, .quiz-wrapper, .selfcare-wrapper { padding: 32px 20px; }
+  .modal-box { padding: 32px 24px; }
+  .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+  .footer-inner { padding: 48px 24px 24px; }
+  .hero-stats { gap: 24px; }
+  .modal-header { flex-direction: column; }
+}
+@media (max-width: 480px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .mood-emojis { gap: 10px; }
+  .mood-emoji-btn { min-width: 66px; padding: 12px 10px; }
+  .hero-buttons { flex-direction: column; align-items: center; }
+  .breath-circle { width: 160px; height: 160px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="loader-logo">Psyro<span>fories</span></div>
+  <div class="loader-sub">Psychology for Curious Minds</div>
+  <div class="loader-bar"><div class="loader-progress"></div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo">Psyro<span>fories</span></a>
+    <div class="nav-links">
+      <a href="#education">Edukasi</a>
+      <a href="#myths">Mitos</a>
+      <a href="#psychologists">Tokoh</a>
+      <a href="#disorders">Gangguan</a>
+      <a href="#mood">Mood</a>
+      <a href="#journal">Jurnal</a>
+      <a href="#mindfulness">Mindfulness</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#selfcare" class="nav-cta">Self-Care</a>
+    </div>
+    <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#education" onclick="closeMenu()">📚 Edukasi</a>
+  <a href="#myths" onclick="closeMenu()">🔍 Mitos vs Fakta</a>
+  <a href="#psychologists" onclick="closeMenu()">🧠 Tokoh</a>
+  <a href="#disorders" onclick="closeMenu()">💊 Gangguan</a>
+  <a href="#mood" onclick="closeMenu()">😊 Mood Tracker</a>
+  <a href="#journal" onclick="closeMenu()">📓 Jurnal</a>
+  <a href="#mindfulness" onclick="closeMenu()">🌬️ Mindfulness</a>
+  <a href="#quiz" onclick="closeMenu()">🎯 Quiz</a>
+  <a href="#selfcare" onclick="closeMenu()">✅ Self-Care</a>
+</div>
+
+<!-- HERO -->
+<section id="hero" class="section-full">
+  <div class="hero-bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">Platform Edukasi Psikologi #1</div>
+    <h1 class="hero-title">Jelajahi Dunia<br><span class="highlight">Psikologi</span> Bersama</h1>
+    <p class="hero-tagline">Psychology for Curious Minds</p>
+    <p class="hero-desc">Platform edukasi interaktif untuk memahami kesehatan mental, menjelajahi teori psikologi, dan merawat kesejahteraan dirimu setiap hari.</p>
+    <div class="hero-buttons">
+      <a href="#education" class="btn-primary">🧠 Mulai Eksplorasi</a>
+      <a href="#mood" class="btn-secondary">😊 Lacak Moodku</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="hero-stat-num">10+</span><span class="hero-stat-label">Topik Edukasi</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">6</span><span class="hero-stat-label">Tokoh Psikologi</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">10</span><span class="hero-stat-label">Soal Quiz</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">∞</span><span class="hero-stat-label">Jurnal Pribadimu</span></div>
+    </div>
+  </div>
+  <div class="scroll-indicator">Scroll</div>
+</section>
+
+<!-- DAILY QUOTE -->
+<div id="quote-section" class="section-full">
+  <div class="quote-inner">
+    <p id="daily-quote"></p>
+    <p id="quote-author"></p>
+    <button class="quote-refresh-btn" onclick="refreshQuote()">✦ Quote Baru</button>
+  </div>
+</div>
+
+<!-- MENTAL HEALTH EDUCATION -->
+<section id="education">
+  <div class="section-tag">📚 Edukasi</div>
+  <h2 class="section-title">Kesehatan Mental<br>yang Perlu Kamu Tahu</h2>
+  <p class="section-desc">Pahami fondasi kesehatan mental untuk hidup yang lebih seimbang dan bermakna.</p>
+  <div class="grid-2">
+    <div class="edu-card blue fade-in">
+      <div class="edu-icon">🧠</div>
+      <div class="edu-title">Apa itu Kesehatan Mental?</div>
+      <div class="edu-text">Kesehatan mental mencakup kesejahteraan emosional, psikologis, dan sosial. Ini mempengaruhi cara kita berpikir, merasakan, dan berperilaku dalam kehidupan sehari-hari.</div>
+      <div class="edu-tips">
+        <div class="edu-tip"><span class="edu-tip-icon">💡</span><span>Kesehatan mental sama pentingnya dengan kesehatan fisik</span></div>
+        <div class="edu-tip"><span class="edu-tip-icon">🔄</span><span>Mental health bisa berubah sepanjang hidup</span></div>
+        <div class="edu-tip"><span class="edu-tip-icon">🤝</span><span>Dukungan sosial sangat mempengaruhi kesehatan mental</span></div>
+      </div>
+    </div>
+    <div class="edu-card purple fade-in fade-in-delay-1">
+      <div class="edu-icon">💜</div>
+      <div class="edu-title">Faktor yang Mempengaruhi</div>
+      <div class="edu-text">Banyak faktor yang berkontribusi pada kesehatan mental kita, mulai dari genetik, pengalaman hidup, hingga lingkungan sosial yang membentuk kita.</div>
+      <div class="edu-tips">
+        <div class="edu-tip"><span class="edu-tip-icon">🧬</span><span>Faktor biologis dan genetik</span></div>
+        <div class="edu-tip"><span class="edu-tip-icon">🏠</span><span>Pengalaman masa kecil dan keluarga</span></div>
+        <div class="edu-tip"><span class="edu-tip-icon">🌍</span><span>Tekanan sosial dan lingkungan</span></div>
+      </div>
+    </div>
+    <div class="edu-card teal fade-in fade-in-delay-2">
+      <div class="edu-icon">🌱</div>
+      <div class="edu-title">Menjaga Kesehatan Mental</div>
+      <div class="edu-text">Ada banyak cara untuk merawat kesehatan mentalmu setiap hari. Kebiasaan kecil yang konsisten bisa membuat perbedaan besar dalam jangka panjang.</div>
+      <div class="edu-tips">
+        <div class="edu-tip"><span class="edu-tip-icon">😴</span><span>Tidur 7–9 jam setiap malam</span></div>
+        <div class="edu-tip"><span class="edu-tip-icon">🏃</span><span>Olahraga rutin minimal 30 menit</span></div>
+        <div class="edu-tip"><span class="edu-tip-icon">🧘</span><span>Praktikkan mindfulness dan meditasi</span></div>
+      </div>
+    </div>
+    <div class="edu-card pink fade-in fade-in-delay-3">
+      <div class="edu-icon">🆘</div>
+      <div class="edu-title">Kapan Harus Cari Bantuan?</div>
+      <div class="edu-text">Mencari bantuan profesional adalah tanda keberanian, bukan kelemahan. Ada beberapa tanda bahwa kamu mungkin perlu berbicara dengan psikolog atau psikiater.</div>
+      <div class="edu-tips">
+        <div class="edu-tip"><span class="edu-tip-icon">⚠️</span><span>Perasaan sedih atau cemas berkelanjutan</span></div>
+        <div class="edu-tip"><span class="edu-tip-icon">😤</span><span>Kesulitan mengendalikan emosi</span></div>
+        <div class="edu-tip"><span class="edu-tip-icon">📱</span><span>Menarik diri dari aktivitas sosial</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MYTHS VS FACTS -->
+<section id="myths" style="background: linear-gradient(135deg, #F7FAFC 0%, #EBF8FF 100%); max-width: 100%; padding: 90px 40px 60px;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div class="section-tag">🔍 Mitos vs Fakta</div>
+    <h2 class="section-title">Luruskan Miskonsepsi<br>Kesehatan Mental</h2>
+    <p class="section-desc">Banyak mitos yang beredar tentang kesehatan mental. Saatnya kita bedah mana yang benar!</p>
+    <div class="grid-2">
+      <div class="myth-card fade-in">
+        <div class="myth-header myth-side"><span class="myth-header-icon">❌</span><span class="myth-header-label">Mitos</span></div>
+        <div class="myth-body"><p class="myth-text">"Gangguan mental hanya terjadi pada orang yang lemah secara mental."</p></div>
+        <div class="myth-header fact-side"><span class="myth-header-icon">✅</span><span class="myth-header-label">Fakta</span></div>
+        <div class="myth-body"><p class="myth-text">Gangguan mental bisa menyerang siapa saja tanpa memandang kekuatan karakter. Ini adalah kondisi medis yang dipengaruhi oleh faktor biologis, psikologis, dan sosial.</p></div>
+      </div>
+      <div class="myth-card fade-in fade-in-delay-1">
+        <div class="myth-header myth-side"><span class="myth-header-icon">❌</span><span class="myth-header-label">Mitos</span></div>
+        <div class="myth-body"><p class="myth-text">"Orang dengan gangguan mental tidak bisa hidup normal atau bekerja."</p></div>
+        <div class="myth-header fact-side"><span class="myth-header-icon">✅</span><span class="myth-header-label">Fakta</span></div>
+        <div class="myth-body"><p class="myth-text">Dengan penanganan yang tepat, kebanyakan orang dengan gangguan mental dapat menjalani kehidupan yang produktif dan bermakna. Banyak tokoh sukses hidup dengan gangguan mental.</p></div>
+      </div>
+      <div class="myth-card fade-in fade-in-delay-2">
+        <div class="myth-header myth-side"><span class="myth-header-icon">❌</span><span class="myth-header-label">Mitos</span></div>
+        <div class="myth-body"><p class="myth-text">"Terapi psikologi hanya untuk orang 'gila'."</p></div>
+        <div class="myth-header fact-side"><span class="myth-header-icon">✅</span><span class="myth-header-label">Fakta</span></div>
+        <div class="myth-body"><p class="myth-text">Terapi adalah alat bantu untuk semua orang yang ingin memahami diri lebih baik, mengatasi tantangan, atau sekadar tumbuh sebagai individu. Siapapun bisa mendapat manfaat dari terapi.</p></div>
+      </div>
+      <div class="myth-card fade-in fade-in-delay-3">
+        <div class="myth-header myth-side"><span class="myth-header-icon">❌</span><span class="myth-header-label">Mitos</span></div>
+        <div class="myth-body"><p class="myth-text">"Anak-anak tidak bisa mengalami masalah kesehatan mental."</p></div>
+        <div class="myth-header fact-side"><span class="myth-header-icon">✅</span><span class="myth-header-label">Fakta</span></div>
+        <div class="myth-body"><p class="myth-text">Gangguan mental dapat muncul sejak masa kecil. ADHD, kecemasan, dan depresi juga bisa dialami anak-anak. Deteksi dini sangat penting untuk pemulihan yang optimal.</p></div>
+      </div>
+      <div class="myth-card fade-in">
+        <div class="myth-header myth-side"><span class="myth-header-icon">❌</span><span class="myth-header-label">Mitos</span></div>
+        <div class="myth-body"><p class="myth-text">"Jika kamu tidak terlihat sakit, kamu pasti baik-baik saja."</p></div>
+        <div class="myth-header fact-side"><span class="myth-header-icon">✅</span><span class="myth-header-label">Fakta</span></div>
+        <div class="myth-body"><p class="myth-text">Banyak gangguan mental tidak terlihat dari luar. Seseorang bisa tersenyum sambil berjuang di dalam. "High-functioning anxiety" atau "smiling depression" adalah contoh nyatanya.</p></div>
+      </div>
+      <div class="myth-card fade-in fade-in-delay-1">
+        <div class="myth-header myth-side"><span class="myth-header-icon">❌</span><span class="myth-header-label">Mitos</span></div>
+        <div class="myth-body"><p class="myth-text">"Obat-obatan psikiatri selalu bikin ketagihan dan mengubah kepribadian."</p></div>
+        <div class="myth-header fact-side"><span class="myth-header-icon">✅</span><span class="myth-header-label">Fakta</span></div>
+        <div class="myth-body"><p class="myth-text">Obat psikiatri modern, bila diresepkan dengan tepat oleh dokter dan dikonsumsi sesuai anjuran, sangat aman dan efektif. Mereka membantu otak bekerja lebih seimbang tanpa mengubah siapa dirimu.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PSYCHOLOGISTS -->
+<section id="psychologists">
+  <div class="section-tag">🧑‍🔬 Tokoh</div>
+  <h2 class="section-title">Tokoh-Tokoh Besar<br>Dunia Psikologi</h2>
+  <p class="section-desc">Kenali para pemikir yang membentuk cara kita memahami pikiran dan perilaku manusia.</p>
+  <div class="grid-3" id="psychologists-grid"></div>
+</section>
+
+<!-- PSYCHOLOGICAL DISORDERS -->
+<section id="disorders" style="background: linear-gradient(135deg, #EBF8FF 0%, #EEF2FF 100%); max-width: 100%; padding: 90px 40px 60px;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div class="section-tag">💊 Gangguan Psikologis</div>
+    <h2 class="section-title">Memahami Gangguan<br>Psikologis Umum</h2>
+    <p class="section-desc">Pengetahuan tentang gangguan psikologis membantu kita lebih empati dan sigap mencari pertolongan.</p>
+    <div class="grid-2" id="disorders-grid"></div>
+  </div>
+</section>
+
+<!-- MOOD TRACKER -->
+<section id="mood">
+  <div class="section-tag">😊 Mood Tracker</div>
+  <h2 class="section-title">Lacak Moodmu<br>Setiap Hari</h2>
+  <p class="section-desc">Pantau kesehatan emosionalmu dengan mencatat perasaan harian dan dapatkan rekomendasi aktivitas.</p>
+  <div class="mood-wrapper fade-in">
+    <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--blue-700); margin-bottom: 8px;">Bagaimana perasaanmu hari ini?</h3>
+    <p style="font-size: 0.88rem; color: var(--gray-400); margin-bottom: 24px;" id="mood-date-display"></p>
+    <div class="mood-emojis">
+      <button class="mood-emoji-btn" data-mood="Sangat Baik" data-score="5" onclick="selectMood(this)"><span class="mood-emoji">😄</span><span class="mood-label">Sangat Baik</span></button>
+      <button class="mood-emoji-btn" data-mood="Baik" data-score="4" onclick="selectMood(this)"><span class="mood-emoji">😊</span><span class="mood-label">Baik</span></button>
+      <button class="mood-emoji-btn" data-mood="Biasa" data-score="3" onclick="selectMood(this)"><span class="mood-emoji">😐</span><span class="mood-label">Biasa</span></button>
+      <button class="mood-emoji-btn" data-mood="Kurang Baik" data-score="2" onclick="selectMood(this)"><span class="mood-emoji">😔</span><span class="mood-label">Kurang Baik</span></button>
+      <button class="mood-emoji-btn" data-mood="Buruk" data-score="1" onclick="selectMood(this)"><span class="mood-emoji">😢</span><span class="mood-label">Buruk</span></button>
+      <button class="mood-emoji-btn" data-mood="Cemas" data-score="2" onclick="selectMood(this)"><span class="mood-emoji">😰</span><span class="mood-label">Cemas</span></button>
+      <button class="mood-emoji-btn" data-mood="Marah" data-score="1" onclick="selectMood(this)"><span class="mood-emoji">😤</span><span class="mood-label">Marah</span></button>
+    </div>
+    <textarea class="mood-note-area" id="mood-note" placeholder="Ceritakan lebih lanjut perasaanmu hari ini... (opsional)"></textarea>
+    <button class="mood-save-btn" onclick="saveMood()">💾 Simpan Mood</button>
+
+    <!-- RECOMMENDATIONS -->
+    <div class="mood-recommendation" id="mood-reco">
+      <div class="reco-title" id="reco-title">🎯 Rekomendasi untuk Mood "<span id="reco-mood-name"></span>"</div>
+      <div class="reco-list" id="reco-list"></div>
+    </div>
+
+    <!-- MOOD HISTORY -->
+    <div class="mood-history">
+      <h3>📊 Riwayat Mood (7 Terakhir)</h3>
+      <div class="mood-chart" id="mood-chart">
+        <h4>Tren Mood Minggu Ini</h4>
+        <div class="mood-chart-bars" id="mood-chart-bars"></div>
+      </div>
+      <div id="mood-history-list" style="margin-top: 20px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNALING -->
+<section id="journal" style="background: linear-gradient(135deg, #F7FAFC 0%, #EBF8FF 100%); max-width: 100%; padding: 90px 40px 60px;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div class="section-tag">📓 Jurnal Pribadi</div>
+    <h2 class="section-title">Ekspresikan Dirimu<br>Lewat Tulisan</h2>
+    <p class="section-desc">Journaling membantu memproses emosi, mengurangi stres, dan meningkatkan self-awareness.</p>
+    <div class="journal-wrapper fade-in">
+      <div class="journal-form">
+        <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--blue-700); margin-bottom: 20px;">✍️ Tulis Jurnal Baru</h3>
+        <input type="text" class="journal-title-input" id="journal-title" placeholder="Judul catatan...">
+        <textarea class="journal-content-input" id="journal-content" placeholder="Tulis apa yang ada di pikiranmu hari ini... Tidak ada yang menilai di sini. 💭"></textarea>
+        <div class="journal-actions">
+          <select class="journal-mood-select" id="journal-mood">
+            <option value="">😶 Pilih Mood</option>
+            <option value="😄">😄 Sangat Baik</option>
+            <option value="😊">😊 Baik</option>
+            <option value="😐">😐 Biasa</option>
+            <option value="😔">😔 Kurang Baik</option>
+            <option value="😢">😢 Buruk</option>
+            <option value="😰">😰 Cemas</option>
+            <option value="😤">😤 Marah</option>
+          </select>
+          <button class="journal-save-btn" onclick="saveJournal()">💾 Simpan</button>
+          <button class="journal-clear-btn" onclick="clearJournalForm()">🗑️ Bersihkan</button>
+          <span class="journal-count" id="journal-count">0 catatan</span>
+        </div>
+      </div>
+      <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--blue-700); margin-bottom: 20px;">📚 Catatan Tersimpan</h3>
+      <div class="journal-entries" id="journal-entries"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MINDFULNESS -->
+<section id="mindfulness">
+  <div class="section-tag">🌬️ Mindfulness</div>
+  <h2 class="section-title">Latihan Pernapasan<br>4-6-8</h2>
+  <p class="section-desc">Teknik pernapasan 4-6-8 membantu menenangkan sistem saraf dan mengurangi kecemasan dalam hitungan menit.</p>
+  <div class="mindfulness-wrapper fade-in">
+    <p style="color: rgba(255,255,255,0.75); font-size: 0.92rem; margin-bottom: 4px;">Tarik napas 4 detik → Tahan 6 detik → Hembuskan 8 detik</p>
+    <p style="color: rgba(255,255,255,0.5); font-size: 0.82rem;">Duduk nyaman, tutup mata, fokus pada pernapasanmu</p>
+    <div class="breath-circle-container">
+      <div class="breath-circle" id="breath-circle">
+        <div class="breath-count" id="breath-count">–</div>
+        <div class="breath-phase" id="breath-phase">Siap?</div>
+      </div>
+    </div>
+    <div class="breath-controls">
+      <button class="breath-start-btn" id="breath-start-btn" onclick="startBreathing()">▶ Mulai Sesi</button>
+      <button class="breath-stop-btn" id="breath-stop-btn" onclick="stopBreathing()">■ Stop</button>
+    </div>
+    <div class="breath-progress">
+      <div class="breath-progress-label" id="breath-progress-label">0 / 5 siklus</div>
+      <div class="breath-progress-bar"><div class="breath-progress-fill" id="breath-progress-fill" style="width:0%"></div></div>
+      <div class="breath-cycles-display" id="breath-session-info">Selesaikan 5 siklus untuk sesi penuh</div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" style="background: linear-gradient(135deg, #EBF8FF 0%, #EEF2FF 100%); max-width: 100%; padding: 90px 40px 60px;">
+  <div style="max-width: 800px; margin: 0 auto;">
+    <div class="section-tag">🎯 Quiz Psikologi</div>
+    <h2 class="section-title">Uji Pengetahuan<br>Psikologimu</h2>
+    <p class="section-desc">10 pertanyaan menarik tentang psikologi dan kesehatan mental. Seberapa banyak yang kamu tahu?</p>
+    <div class="quiz-wrapper fade-in">
+      <div id="quiz-main">
+        <div class="quiz-header">
+          <span class="quiz-progress-text" id="quiz-progress-text">Pertanyaan 1 dari 10</span>
+          <span style="font-size: 0.88rem; color: var(--blue-600); font-weight: 600;" id="quiz-score-display">Skor: 0</span>
+        </div>
+        <div class="quiz-progress-bar-outer"><div class="quiz-progress-bar-inner" id="quiz-progress-bar" style="width: 10%"></div></div>
+        <div class="quiz-question" id="quiz-question"></div>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+        <button class="quiz-next-btn" id="quiz-next-btn" onclick="nextQuestion()">Pertanyaan Berikutnya →</button>
+      </div>
+      <div class="quiz-result" id="quiz-result">
+        <div class="quiz-score-stars" id="quiz-stars"></div>
+        <div class="quiz-result-score" id="quiz-result-score"></div>
+        <div class="quiz-result-label" id="quiz-result-label"></div>
+        <div class="quiz-result-desc" id="quiz-result-desc"></div>
+        <button class="quiz-restart-btn" onclick="restartQuiz()">🔄 Ulangi Quiz</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SELF-CARE CHECKLIST -->
+<section id="selfcare">
+  <div class="section-tag">✅ Self-Care</div>
+  <h2 class="section-title">Checklist Self-Care<br>Harianmu</h2>
+  <p class="section-desc">Rawat dirimu dengan kebiasaan kecil yang bermakna. Setiap langkah kecil adalah pencapaian besar!</p>
+  <div class="selfcare-wrapper fade-in">
+    <p class="selfcare-date" id="selfcare-date"></p>
+    <div class="selfcare-grid" id="selfcare-grid"></div>
+    <div class="selfcare-progress-section">
+      <div class="selfcare-ring-container">
+        <svg class="selfcare-ring" width="140" height="140" viewBox="0 0 140 140">
+          <defs>
+            <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#A7D8FF"/>
+              <stop offset="100%" style="stop-color:#2C7BE5"/>
+            </linearGradient>
+          </defs>
+          <circle class="selfcare-ring-bg" cx="70" cy="70" r="60"/>
+          <circle class="selfcare-ring-progress" cx="70" cy="70" r="60" id="selfcare-ring-circle" stroke-dasharray="376.99" stroke-dashoffset="376.99"/>
+        </svg>
+        <div class="selfcare-ring-text">
+          <span class="selfcare-ring-percent" id="selfcare-percent">0%</span>
+          <span class="selfcare-ring-label">selesai</span>
+        </div>
+      </div>
+      <div class="selfcare-msg" id="selfcare-msg">Mulai hari yang luar biasa! 🌟</div>
+      <button class="selfcare-reset-btn" onclick="resetSelfcare()">🔄 Reset Hari Ini</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer" class="section-full">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">Psyro<span>fories</span></div>
+        <p>Platform edukasi psikologi interaktif untuk semua kalangan. Kami hadir untuk membantu kamu memahami diri sendiri dan orang-orang di sekitarmu dengan lebih baik.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Fitur</h4>
+        <a href="#education">Edukasi Mental</a>
+        <a href="#myths">Mitos vs Fakta</a>
+        <a href="#psychologists">Tokoh Psikologi</a>
+        <a href="#disorders">Gangguan Psikologis</a>
+        <a href="#mood">Mood Tracker</a>
+      </div>
+      <div class="footer-col">
+        <h4>Tools</h4>
+        <a href="#journal">Jurnal Pribadi</a>
+        <a href="#mindfulness">Mindfulness</a>
+        <a href="#quiz">Quiz Psikologi</a>
+        <a href="#selfcare">Self-Care</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Psyrofories. Dibuat dengan <span class="footer-heart">♥</span> untuk kesehatan mentalmu.</p>
+      <p>⚠️ Konten ini bersifat edukatif, bukan pengganti diagnosis profesional.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- PSYCHOLOGIST MODAL -->
+<div class="modal-overlay" id="psych-modal" onclick="closeModal('psych-modal', event)">
+  <div class="modal-box" style="position:relative;">
+    <button class="modal-close" onclick="document.getElementById('psych-modal').classList.remove('open')">✕</button>
+    <div class="modal-header">
+      <div class="modal-avatar" id="modal-avatar"></div>
+      <div class="modal-title-section">
+        <h2 id="modal-name"></h2>
+        <div class="modal-era" id="modal-era"></div>
+        <span class="modal-theory-badge" id="modal-theory"></span>
+      </div>
+    </div>
+    <div class="modal-section">
+      <h3>Biografi Singkat</h3>
+      <p id="modal-bio"></p>
+    </div>
+    <div class="modal-section">
+      <h3>Teori Utama</h3>
+      <p id="modal-main-theory"></p>
+    </div>
+    <div class="modal-section">
+      <h3>Kontribusi</h3>
+      <div class="modal-contributions" id="modal-contributions"></div>
+    </div>
+    <div class="modal-section">
+      <h3>Kutipan Terkenal</h3>
+      <div class="modal-quote-box"><p id="modal-quote"></p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const psychologists = [
+  {
+    name: "Sigmund Freud", era: "1856 – 1939", emoji: "🎩", color: "blue",
+    theory: "Psikoanalisis",
+    bio: "Sigmund Freud adalah neurolog Austria yang dikenal sebagai 'Bapak Psikoanalisis'. Ia mengembangkan teknik-teknik klinis yang revolusioner seperti penggunaan asosiasi bebas dan analisis mimpi untuk mengungkap isi ketidaksadaran.",
+    mainTheory: "Freud mengembangkan model pikiran yang terdiri dari id, ego, dan superego, serta konsep ketidaksadaran sebagai driver utama perilaku manusia. Ia percaya bahwa konflik masa kecil yang tak terselesaikan menjadi akar masalah psikologis di masa dewasa.",
+    contributions: ["Psikoanalisis", "Id/Ego/Superego", "Mekanisme Pertahanan Diri", "Analisis Mimpi", "Kompleks Oedipus"],
+    quote: '"The interpretation of dreams is the royal road to a knowledge of the unconscious activities of the mind."'
+  },
+  {
+    name: "Carl Gustav Jung", era: "1875 – 1961", emoji: "🌀", color: "purple",
+    theory: "Psikologi Analitis",
+    bio: "Carl Gustav Jung adalah psikiater dan psikoterapis Swiss yang mendirikan psikologi analitis. Awalnya murid dekat Freud, Jung kemudian mengembangkan teorinya sendiri yang lebih luas dan spiritual.",
+    mainTheory: "Jung memperkenalkan konsep ketidaksadaran kolektif yang berisi arketipe-arketipe universal. Ia juga mengembangkan teori tipe kepribadian introvert-ekstrovert dan konsep persona, shadow, anima/animus.",
+    contributions: ["Ketidaksadaran Kolektif", "Arketipe", "Introvert/Ekstrovert", "Sinkronisitas", "Individuasi"],
+    quote: '"Who looks outside, dreams; who looks inside, awakes."'
+  },
+  {
+    name: "Abraham Maslow", era: "1908 – 1970", emoji: "🔺", color: "teal",
+    theory: "Hierarki Kebutuhan",
+    bio: "Abraham Maslow adalah psikolog Amerika yang dikenal dengan hierarki kebutuhannya. Ia merupakan pelopor psikologi humanistik yang berfokus pada potensi manusia dan aktualisasi diri.",
+    mainTheory: "Maslow menyusun hierarki kebutuhan manusia dalam bentuk piramida: dari kebutuhan fisiologis, keamanan, cinta/rasa memiliki, penghargaan, hingga aktualisasi diri. Ia percaya manusia termotivasi untuk memenuhi kebutuhan yang lebih tinggi setelah yang dasar terpenuhi.",
+    contributions: ["Hierarki Kebutuhan", "Aktualisasi Diri", "Peak Experience", "Psikologi Humanistik", "B-Values"],
+    quote: '"What a man can be, he must be. This need we may call self-actualization."'
+  },
+  {
+    name: "Jean Piaget", era: "1896 – 1980", emoji: "🧩", color: "pink",
+    theory: "Perkembangan Kognitif",
+    bio: "Jean Piaget adalah psikolog Swiss yang terkenal dengan teori perkembangan kognitif anak. Ia merupakan salah satu psikolog paling berpengaruh dalam sejarah ilmu psikologi dan pendidikan.",
+    mainTheory: "Piaget mengembangkan teori bahwa anak-anak melalui empat tahap perkembangan kognitif: sensorimotor, praoperasional, operasional konkret, dan operasional formal. Setiap tahap ditandai dengan cara berpikir yang berbeda dan semakin kompleks.",
+    contributions: ["Teori Perkembangan Kognitif", "4 Tahap Perkembangan", "Skema Kognitif", "Asimilasi & Akomodasi", "Konstruktivisme"],
+    quote: '"The principal goal of education is to create men who are capable of doing new things, not simply of repeating what other generations have done."'
+  },
+  {
+    name: "Ivan Pavlov", era: "1849 – 1936", emoji: "🔔", color: "orange",
+    theory: "Pengkondisian Klasik",
+    bio: "Ivan Pavlov adalah fisiologis Rusia yang mendapat Hadiah Nobel Fisiologi pada 1904. Ia terkenal dengan eksperimennya pada anjing yang mengungkap prinsip-prinsip dasar pengkondisian klasik.",
+    mainTheory: "Pavlov menemukan bahwa respons terkondisi dapat terbentuk ketika stimulus netral dipasangkan berulang kali dengan stimulus yang secara alami memunculkan respons. Penemuannya menjadi fondasi behaviorisme dan terapi perilaku modern.",
+    contributions: ["Pengkondisian Klasik", "Refleks Terkondisi", "Stimulus-Respons", "Dasar Behaviorisme", "Desensitisasi Sistematis"],
+    quote: '"Don\'t become a mere recorder of facts, but try to penetrate the mystery of their origin."'
+  },
+  {
+    name: "B.F. Skinner", era: "1904 – 1990", emoji: "⚙️", color: "green",
+    theory: "Pengkondisian Operan",
+    bio: "Burrhus Frederic Skinner adalah psikolog Amerika dan tokoh terkemuka behaviorisme abad ke-20. Ia mengembangkan konsep reinforcement dan punishment melalui eksperimen inovatif menggunakan 'Skinner Box'.",
+    mainTheory: "Skinner mengembangkan teori pengkondisian operan yang menyatakan bahwa perilaku dibentuk oleh konsekuensinya. Reinforcement (positif/negatif) meningkatkan kemungkinan perilaku terulang, sedangkan punishment menguranginya.",
+    contributions: ["Pengkondisian Operan", "Positive Reinforcement", "Skinner Box", "Token Economy", "Behavior Modification"],
+    quote: '"The real problem is not whether machines think but whether men do."'
+  }
+];
+
+const disorders = [
+  {
+    name: "Anxiety", full: "Gangguan Kecemasan", icon: "😰", iconClass: "anxiety",
+    desc: "Gangguan kecemasan adalah kondisi di mana seseorang mengalami rasa takut, khawatir, atau cemas yang berlebihan dan mengganggu fungsi sehari-hari.",
+    symptoms: ["Jantung berdebar-debar", "Keringat berlebihan", "Sulit berkonsentrasi", "Gangguan tidur", "Menghindari situasi sosial", "Otot tegang"],
+    severity: 65
+  },
+  {
+    name: "Depression", full: "Depresi Mayor", icon: "😔", iconClass: "depression",
+    desc: "Depresi mayor adalah gangguan suasana hati yang ditandai dengan perasaan sedih mendalam, kehilangan minat, dan berbagai gejala fisik yang berlangsung minimal 2 minggu.",
+    symptoms: ["Perasaan sedih terus-menerus", "Kehilangan minat pada hobi", "Perubahan nafsu makan", "Kelelahan ekstrem", "Pikiran tentang kematian", "Kesulitan konsentrasi"],
+    severity: 75
+  },
+  {
+    name: "OCD", full: "Obsessive-Compulsive Disorder", icon: "🔄", iconClass: "ocd",
+    desc: "OCD adalah gangguan di mana seseorang mengalami obsesi (pikiran mengganggu yang berulang) dan kompulsi (tindakan berulang) yang sulit dikendalikan.",
+    symptoms: ["Pikiran obsesif tak terkendali", "Ritual berulang", "Takut terkontaminasi", "Membutuhkan simetri", "Memeriksa sesuatu berulang kali", "Penimbunan barang"],
+    severity: 60
+  },
+  {
+    name: "ADHD", full: "Attention Deficit Hyperactivity Disorder", icon: "⚡", iconClass: "adhd",
+    desc: "ADHD adalah gangguan perkembangan saraf yang ditandai dengan kesulitan memusatkan perhatian, hiperaktivitas, dan impulsivitas yang tidak sesuai dengan usia perkembangan.",
+    symptoms: ["Sulit fokus dan memperhatikan", "Mudah terdistraksi", "Hiperaktif / banyak bergerak", "Impulsif dalam mengambil keputusan", "Sering lupa", "Sulit mengatur waktu"],
+    severity: 55
+  }
+];
+
+const quotes = [
+  { text: "Kamu tidak harus mengendalikan pikiranmu. Kamu hanya perlu berhenti membiarkan mereka mengendalikanmu.", author: "— Dan Millman" },
+  { text: "Kesehatan mental bukan tentang menjadi bahagia setiap saat. Ini tentang mampu merasakan semua emosi tanpa membiarkannya menguasaimu.", author: "— Unknown" },
+  { text: "Ada harapan, bahkan ketika otak Anda memberi tahu Anda bahwa tidak ada.", author: "— John Green" },
+  { text: "Meminta bantuan bukan tanda kelemahan, melainkan tanda keberanian.", author: "— Unknown" },
+  { text: "Kamu bisa menjadi berkarya dan masih berjuang. Kamu bisa memiliki segalanya dan masih perlu bantuan.", author: "— Unknown" },
+  { text: "Pikiran yang tenang membawa kekuatan batin dan kepercayaan diri, sehingga penting bagi kesehatan yang baik.", author: "— Dalai Lama" },
+  { text: "Diri kamu hari ini lebih kuat dari diri kamu kemarin. Itulah yang terpenting.", author: "— Lincoln Peirce" },
+  { text: "Mengurus diri sendiri bukan sebuah kemewahan. Ini adalah kebutuhan.", author: "— Audre Lorde" },
+  { text: "Setiap hari adalah kesempatan baru untuk tumbuh, belajar, dan menjadi versi terbaik dari dirimu.", author: "— Unknown" },
+  { text: "Kamu layak mendapatkan cinta dan kasih sayang – termasuk dari dirimu sendiri.", author: "— Unknown" }
+];
+
+const moodRecommendations = {
+  "Sangat Baik": ["🏃 Olahraga pagi hari", "📖 Baca buku baru", "☕ Nikmati kopi favoritmu", "🎨 Ekspresikan kreativitasmu", "🤝 Hubungi orang terkasih"],
+  "Baik": ["🚶 Jalan santai di luar", "🎵 Dengarkan musik favoritmu", "✍️ Tulis jurnal", "🧹 Rapikan ruanganmu", "🌿 Rawat tanaman hias"],
+  "Biasa": ["🧘 Meditasi 10 menit", "🌬️ Latihan pernapasan", "📞 Ngobrol dengan teman", "🎮 Main game ringan", "☕ Buat minuman hangat"],
+  "Kurang Baik": ["🛁 Mandi air hangat", "📓 Jurnal perasaanmu", "🎵 Putar lagu menenangkan", "🌬️ Latihan napas 4-6-8", "🤗 Peluk dirimu sendiri"],
+  "Buruk": ["🆘 Hubungi seseorang yang dipercaya", "🧘 Meditasi & pernapasan dalam", "😴 Istirahat yang cukup", "🍵 Minum teh chamomile", "📞 Cari bantuan profesional"],
+  "Cemas": ["🌬️ Teknik grounding 5-4-3-2-1", "🧘 Pernapasan kotak", "📓 Tulis kekhawatiranmu", "🚿 Cuci muka dengan air dingin", "🎵 Putar musik instrumental"],
+  "Marah": ["🏃 Olahraga intens", "🥊 Ekspresi fisik yang aman", "✍️ Tulis perasaanmu", "🌬️ Napas dalam-dalam", "🚶 Jalan-jalan sebentar"]
+};
+
+const selfcareItems = [
+  { icon: "💧", text: "Minum 8 gelas air hari ini" },
+  { icon: "😴", text: "Tidur 7-9 jam semalam" },
+  { icon: "🏃", text: "Olahraga atau gerak aktif" },
+  { icon: "🥗", text: "Makan makanan bergizi" },
+  { icon: "🧘", text: "Latihan mindfulness/meditasi" },
+  { icon: "📵", text: "Batasi screen time 1 jam" },
+  { icon: "🤝", text: "Terhubung dengan orang terkasih" },
+  { icon: "📖", text: "Baca atau belajar hal baru" },
+  { icon: "🌿", text: "Habiskan waktu di alam/luar" },
+  { icon: "✍️", text: "Tulis 3 hal yang disyukuri" },
+  { icon: "🛁", text: "Rutinitas perawatan diri" },
+  { icon: "😂", text: "Tertawa atau melakukan sesuatu yang menyenangkan" }
+];
+
+const quizData = [
+  { q: "Siapakah yang mengembangkan hierarki kebutuhan manusia yang terkenal?", options: ["Sigmund Freud", "Abraham Maslow", "Carl Jung", "B.F. Skinner"], correct: 1, explanation: "Abraham Maslow mengembangkan hierarki kebutuhan yang menggambarkan motivasi manusia dari kebutuhan dasar fisiologis hingga aktualisasi diri." },
+  { q: "Apa yang dimaksud dengan 'pengkondisian klasik' dalam psikologi?", options: ["Belajar melalui hadiah dan hukuman", "Asosiasi stimulus netral dengan stimulus alami", "Perkembangan kognitif bertahap", "Terapi melalui analisis mimpi"], correct: 1, explanation: "Pengkondisian klasik, yang ditemukan Pavlov, adalah proses di mana stimulus netral dipasangkan dengan stimulus yang secara alami memunculkan respons, hingga stimulus netral itu sendiri dapat memicu respons tersebut." },
+  { q: "Berapa lama gejala depresi harus berlangsung untuk didiagnosis sebagai depresi mayor?", options: ["1 minggu", "2 minggu", "1 bulan", "3 bulan"], correct: 1, explanation: "Menurut DSM-5, gejala depresi mayor harus berlangsung setidaknya 2 minggu dan harus mencakup suasana hati yang tertekan atau kehilangan minat/kesenangan." },
+  { q: "Konsep 'id, ego, dan superego' dikembangkan oleh?", options: ["Carl Jung", "Abraham Maslow", "Sigmund Freud", "Jean Piaget"], correct: 2, explanation: "Sigmund Freud mengembangkan model struktural pikiran yang terdiri dari id (dorongan primitif), ego (mediator realitas), dan superego (standar moral)." },
+  { q: "Teknik pernapasan 4-6-8 merujuk pada?", options: ["4 detik tarik, 6 detik tahan, 8 detik hembuskan", "4 detik hembuskan, 6 detik tarik, 8 detik tahan", "4 menit meditasi, 6 menit yoga, 8 menit stretching", "Tidak ada yang benar"], correct: 0, explanation: "Teknik 4-6-8: tarik napas 4 detik, tahan 6 detik, hembuskan perlahan 8 detik. Teknik ini mengaktifkan sistem saraf parasimpatis untuk relaksasi." },
+  { q: "Apa yang dimaksud dengan OCD?", options: ["Obsessive Cognitive Disorder", "Obsessive-Compulsive Disorder", "Operative Control Disorder", "Overactive Cognitive Dysfunction"], correct: 1, explanation: "OCD (Obsessive-Compulsive Disorder) adalah gangguan kecemasan yang ditandai dengan obsesi (pikiran berulang yang mengganggu) dan kompulsi (tindakan berulang untuk mengurangi kecemasan)." },
+  { q: "Carl Jung memperkenalkan konsep 'ketidaksadaran kolektif' yang berisi?", options: ["Mimpi buruk dari masa kecil", "Arketipe universal bersama seluruh manusia", "Memori yang ditekan", "Insting bertahan hidup"], correct: 1, explanation: "Jung percaya bahwa ketidaksadaran kolektif adalah lapisan terdalam dari psikis yang berisi arketipe – pola-pola universal yang diwariskan secara evolusioner dan dibagi oleh semua manusia." },
+  { q: "Mindfulness berakar dari tradisi apa?", options: ["Psikologi Barat", "Filsafat Yunani", "Tradisi meditasi Buddhis", "Psikoanalisis Freud"], correct: 2, explanation: "Mindfulness berakar dari praktik meditasi Buddhis, terutama Vipassana, dan kemudian diadaptasi ke dalam konteks psikologi barat oleh Jon Kabat-Zinn melalui program MBSR (Mindfulness-Based Stress Reduction)." },
+  { q: "ADHD adalah singkatan dari?", options: ["Attention Deficit Hyperactivity Disorder", "Active Disorder in High-tension Development", "Attention Deficiency and Hyper-thinking Disorder", "Advanced Developmental Hyperactivity Disorder"], correct: 0, explanation: "ADHD adalah Attention Deficit Hyperactivity Disorder – gangguan perkembangan saraf yang ditandai dengan pola persisten dari ketidakperhatian, hiperaktivitas, dan impulsivitas." },
+  { q: "Journaling atau menulis jurnal dapat membantu kesehatan mental karena?", options: ["Membuang-buang waktu dengan produktif", "Memproses emosi, meningkatkan self-awareness, dan mengurangi stres", "Menggantikan terapi profesional sepenuhnya", "Meningkatkan memori jangka pendek saja"], correct: 1, explanation: "Penelitian menunjukkan bahwa journaling membantu memproses emosi, meningkatkan self-awareness, mengidentifikasi pola pikir negatif, dan dapat mengurangi stres dan kecemasan secara signifikan." }
+];
+
+const selfcareMessages = [
+  "Mulai hari yang luar biasa! 🌟",
+  "Terus semangat! 💪",
+  "Kamu sudah merawat dirimu dengan baik! 🌱",
+  "Luar biasa! Separuh jalan sudah! 🎯",
+  "Hampir sampai! Pertahankan! 🔥",
+  "Kamu sudah merawat dirimu lebih dari setengahnya! ✨",
+  "Mantap sekali! Tinggal sedikit lagi! 🚀",
+  "Hampir sempurna! Satu langkah lagi! ⭐",
+  "Kamu sudah hampir selesai! Hebat! 🎉",
+  "Sempurna! Kamu merawat dirimu hari ini! 🏆"
+];
+
+// ===== STATE =====
+let selectedMood = null;
+let breathingInterval = null;
+let breathCycles = 0;
+let totalBreathCycles = 5;
+let currentQuizQ = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+// ===== INIT =====
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loading-screen').classList.add('hidden');
+    initAll();
+  }, 2000);
+});
+
+function initAll() {
+  initNavbar();
+  initScrollAnimation();
+  initQuote();
+  renderPsychologists();
+  renderDisorders();
+  initMoodTracker();
+  renderJournal();
+  initQuiz();
+  initSelfcare();
+  updateMoodDateDisplay();
+}
+
+// ===== NAVBAR =====
+function initNavbar() {
+  window.addEventListener('scroll', () => {
+    const navbar = document.getElementById('navbar');
+    if (window.scrollY > 60) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+  });
+}
+
+function toggleMenu() {
+  const h = document.getElementById('hamburger');
+  const m = document.getElementById('mobile-menu');
+  h.classList.toggle('open');
+  m.classList.toggle('open');
+}
+function closeMenu() {
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('mobile-menu').classList.remove('open');
+}
+
+// ===== SCROLL ANIMATION =====
+function initScrollAnimation() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+}
+
+// ===== QUOTE =====
+let currentQuoteIndex = -1;
+function initQuote() { refreshQuote(); }
+function refreshQuote() {
+  let idx;
+  do { idx = Math.floor(Math.random() * quotes.length); } while (idx === currentQuoteIndex && quotes.length > 1);
+  currentQuoteIndex = idx;
+  const q = quotes[idx];
+  const qEl = document.getElementById('daily-quote');
+  const aEl = document.getElementById('quote-author');
+  qEl.style.opacity = 0;
+  aEl.style.opacity = 0;
+  setTimeout(() => {
+    qEl.textContent = q.text;
+    aEl.textContent = q.author;
+    qEl.style.transition = 'opacity 0.6s ease';
+    aEl.style.transition = 'opacity 0.6s ease';
+    qEl.style.opacity = 1;
+    aEl.style.opacity = 1;
+  }, 300);
+}
+
+// ===== PSYCHOLOGISTS =====
+function renderPsychologists() {
+  const grid = document.getElementById('psychologists-grid');
+  grid.innerHTML = psychologists.map((p, i) => `
+    <div class="psychologist-card fade-in fade-in-delay-${i % 4}" onclick="openPsychModal(${i})">
+      <div class="psych-avatar">${p.emoji}</div>
+      <div class="psych-name">${p.name}</div>
+      <div class="psych-era">${p.era}</div>
+      <div class="psych-theory">${p.theory}</div>
+      <div class="view-more-btn">Lihat Detail →</div>
+    </div>
+  `).join('');
+  initScrollAnimation();
+}
+
+function openPsychModal(idx) {
+  const p = psychologists[idx];
+  document.getElementById('modal-avatar').className = `modal-avatar ${p.color}`;
+  document.getElementById('modal-avatar').textContent = p.emoji;
+  document.getElementById('modal-name').textContent = p.name;
+  document.getElementById('modal-era').textContent = p.era;
+  document.getElementById('modal-theory').textContent = p.theory;
+  document.getElementById('modal-bio').textContent = p.bio;
+  document.getElementById('modal-main-theory').textContent = p.mainTheory;
+  document.getElementById('modal-contributions').innerHTML = p.contributions.map(c => `<span class="modal-contrib-tag">${c}</span>`).join('');
+  document.getElementById('modal-quote').textContent = p.quote;
+  document.getElementById('psych-modal').classList.add('open');
+}
+function closeModal(id, e) {
+  if (e.target.id === id) document.getElementById(id).classList.remove('open');
+}
+
+// ===== DISORDERS =====
+function renderDisorders() {
+  const grid = document.getElementById('disorders-grid');
+  grid.innerHTML = disorders.map((d, i) => `
+    <div class="disorder-card fade-in fade-in-delay-${i % 2}">
+      <div class="disorder-icon-wrap ${d.iconClass}">${d.icon}</div>
+      <div class="disorder-name">${d.name}</div>
+      <div class="disorder-full">${d.full}</div>
+      <div class="disorder-desc">${d.desc}</div>
+      <div class="disorder-symptoms">
+        <h4>Gejala Umum</h4>
+        <ul class="symptom-list">${d.symptoms.map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>
+      <div class="disorder-severity">
+        <div class="severity-label">Tingkat Keparahan Rata-rata</div>
+        <div class="severity-bar"><div class="severity-fill" style="width: ${d.severity}%"></div></div>
+      </div>
+    </div>
+  `).join('');
+  initScrollAnimation();
+}
+
+// ===== MOOD TRACKER =====
+function updateMoodDateDisplay() {
+  const now = new Date();
+  const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('mood-date-display').textContent = now.toLocaleDateString('id-ID', opts);
+  const selfcareDate = document.getElementById('selfcare-date');
+  if (selfcareDate) selfcareDate.textContent = 'Hari ini: ' + now.toLocaleDateString('id-ID', opts);
+}
+
+function selectMood(btn) {
+  document.querySelectorAll('.mood-emoji-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedMood = { mood: btn.dataset.mood, score: parseInt(btn.dataset.score), emoji: btn.querySelector('.mood-emoji').textContent };
+  showMoodRecommendation(selectedMood.mood);
+}
+
+function showMoodRecommendation(moodName) {
+  const reco = document.getElementById('mood-reco');
+  const recoList = document.getElementById('reco-list');
+  const recoMoodName = document.getElementById('reco-mood-name');
+  recoMoodName.textContent = moodName;
+  const activities = moodRecommendations[moodName] || [];
+  recoList.innerHTML = activities.map(a => `<div class="reco-item">${a}</div>`).join('');
+  reco.classList.add('show');
+}
+
+function saveMood() {
+  if (!selectedMood) { showToast('Pilih mood terlebih dahulu! 😊', 'error'); return; }
+  const note = document.getElementById('mood-note').value.trim();
+  const entry = {
+    id: Date.now(), mood: selectedMood.mood, emoji: selectedMood.emoji, score: selectedMood.score,
+    note, date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+  };
+  const history = getMoodHistory();
+  history.unshift(entry);
+  localStorage.setItem('psyrofories_mood', JSON.stringify(history.slice(0, 30)));
+  document.getElementById('mood-note').value = '';
+  document.querySelectorAll('.mood-emoji-btn').forEach(b => b.classList.remove('active'));
+  selectedMood = null;
+  document.getElementById('mood-reco').classList.remove('show');
+  renderMoodHistory();
+  showToast('Mood berhasil disimpan! 💾', 'success');
+}
+
+function getMoodHistory() {
+  return JSON.parse(localStorage.getItem('psyrofories_mood') || '[]');
+}
+
+function initMoodTracker() { renderMoodHistory(); }
+
+function renderMoodHistory() {
+  const history = getMoodHistory();
+  const listEl = document.getElementById('mood-history-list');
+  if (history.length === 0) {
+    listEl.innerHTML = '<p style="color: var(--gray-400); text-align: center; padding: 24px; font-size: 0.9rem;">Belum ada mood yang disimpan. Mulai lacak moodmu sekarang!</p>';
+    renderMoodChart([]);
+    return;
+  }
+  const recent = history.slice(0, 7);
+  listEl.innerHTML = recent.map(e => `
+    <div class="mood-log-item">
+      <div class="mood-log-emoji">${e.emoji}</div>
+      <div class="mood-log-info">
+        <div class="mood-log-mood">${e.mood}</div>
+        ${e.note ? `<div class="mood-log-note">${e.note.length > 60 ? e.note.substring(0, 60) + '...' : e.note}</div>` : ''}
+      </div>
+      <div class="mood-log-date">${e.date}<br>${e.time}</div>
+      <button class="mood-delete-btn" onclick="deleteMood(${e.id})">🗑️</button>
+    </div>
+  `).join('');
+  renderMoodChart(recent);
+}
+
+function renderMoodChart(data) {
+  const barsEl = document.getElementById('mood-chart-bars');
+  if (data.length === 0) { barsEl.innerHTML = '<p style="color: var(--gray-400); font-size: 0.82rem;">Belum ada data</p>'; return; }
+  const reversed = [...data].reverse();
+  barsEl.innerHTML = reversed.map(e => {
+    const h = (e.score / 5) * 70 + 10;
+    return `<div class="mood-bar-item"><div class="mood-bar" style="height: ${h}px;" title="${e.mood}"></div><div class="mood-bar-emoji">${e.emoji}</div></div>`;
+  }).join('');
+}
+
+function deleteMood(id) {
+  const history = getMoodHistory().filter(e => e.id !== id);
+  localStorage.setItem('psyrofories_mood', JSON.stringify(history));
+  renderMoodHistory();
+  showToast('Catatan dihapus', '');
+}
+
+// ===== JOURNALING =====
+function getJournals() { return JSON.parse(localStorage.getItem('psyrofories_journals') || '[]'); }
+
+function saveJournal() {
+  const title = document.getElementById('journal-title').value.trim();
+  const content = document.getElementById('journal-content').value.trim();
+  const mood = document.getElementById('journal-mood').value;
+  if (!title) { showToast('Tambahkan judul catatan! 📝', 'error'); return; }
+  if (!content) { showToast('Tulis isi catatanmu! ✍️', 'error'); return; }
+  const entry = {
+    id: Date.now(), title, content, mood,
+    date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+  };
+  const journals = getJournals();
+  journals.unshift(entry);
+  localStorage.setItem('psyrofories_journals', JSON.stringify(journals));
+  clearJournalForm();
+  renderJournal();
+  showToast('Jurnal berhasil disimpan! 📓', 'success');
+}
+
+function clearJournalForm() {
+  document.getElementById('journal-title').value = '';
+  document.getElementById('journal-content').value = '';
+  document.getElementById('journal-mood').value = '';
+}
+
+function deleteJournal(id) {
+  const journals = getJournals().filter(e => e.id !== id);
+  localStorage.setItem('psyrofories_journals', JSON.stringify(journals));
+  renderJournal();
+  showToast('Catatan dihapus', '');
+}
+
+function renderJournal() {
+  const journals = getJournals();
+  const container = document.getElementById('journal-entries');
+  const countEl = document.getElementById('journal-count');
+  countEl.textContent = `${journals.length} catatan`;
+  if (journals.length === 0) {
+    container.innerHTML = '<div style="text-align:center; padding:48px 24px; color:var(--gray-400);"><div style="font-size:3rem;margin-bottom:12px;">📓</div><p style="font-size:0.95rem;">Belum ada catatan. Mulai tulis jurnalmu sekarang!</p></div>';
+    return;
+  }
+  container.innerHTML = journals.map(e => `
+    <div class="journal-entry">
+      <button class="journal-delete-btn" onclick="deleteJournal(${e.id})">🗑️</button>
+      <div class="journal-entry-header">
+        <div class="journal-entry-title">${e.title}</div>
+        <div class="journal-entry-meta">
+          ${e.mood ? `<span class="journal-entry-mood">${e.mood}</span>` : ''}
+          <span class="journal-entry-date">${e.date} · ${e.time}</span>
+        </div>
+      </div>
+      <div class="journal-entry-content">${e.content.replace(/\n/g, '<br>')}</div>
+    </div>
+  `).join('');
+}
+
+// ===== MINDFULNESS BREATHING =====
+let breathPhaseTimer = null;
+let breathTotalTime = 0;
+let breathElapsed = 0;
+
+function startBreathing() {
+  document.getElementById('breath-start-btn').style.display = 'none';
+  document.getElementById('breath-stop-btn').style.display = 'inline-block';
+  breathCycles = 0;
+  totalBreathCycles = 5;
+  runBreathCycle();
+}
+
+function stopBreathing() {
+  if (breathPhaseTimer) clearTimeout(breathPhaseTimer);
+  breathPhaseTimer = null;
+  document.getElementById('breath-start-btn').style.display = 'inline-block';
+  document.getElementById('breath-stop-btn').style.display = 'none';
+  const circle = document.getElementById('breath-circle');
+  circle.className = 'breath-circle';
+  document.getElementById('breath-count').textContent = '–';
+  document.getElementById('breath-phase').textContent = 'Siap?';
+  document.getElementById('breath-progress-fill').style.width = '0%';
+  document.getElementById('breath-progress-label').textContent = `${breathCycles} / ${totalBreathCycles} siklus`;
+  document.getElementById('breath-session-info').textContent = breathCycles >= totalBreathCycles ? '✅ Sesi selesai! Bagus sekali!' : 'Sesi dihentikan';
+}
+
+function runBreathCycle() {
+  if (breathCycles >= totalBreathCycles) {
+    stopBreathing();
+    showToast('Luar biasa! Sesi mindfulness selesai! 🧘', 'success');
+    document.getElementById('breath-session-info').textContent = '✅ Sesi selesai! Kamu melakukan pekerjaan yang luar biasa!';
+    return;
+  }
+  const phases = [
+    { label: 'Tarik Napas', duration: 4000, class: 'expand' },
+    { label: 'Tahan', duration: 6000, class: 'hold' },
+    { label: 'Hembuskan', duration: 8000, class: 'shrink' }
+  ];
+  let phaseIdx = 0;
+
+  function runPhase() {
+    if (phaseIdx >= phases.length) {
+      breathCycles++;
+      const pct = (breathCycles / totalBreathCycles) * 100;
+      document.getElementById('breath-progress-fill').style.width = pct + '%';
+      document.getElementById('breath-progress-label').textContent = `${breathCycles} / ${totalBreathCycles} siklus`;
+      breathPhaseTimer = setTimeout(runBreathCycle, 500);
+      return;
+    }
+    const phase = phases[phaseIdx];
+    const circle = document.getElementById('breath-circle');
+    circle.className = 'breath-circle ' + phase.class;
+    document.getElementById('breath-phase').textContent = phase.label;
+    const seconds = phase.duration / 1000;
+    let remaining = seconds;
+    document.getElementById('breath-count').textContent = remaining;
+    const countInterval = setInterval(() => {
+      remaining--;
+      document.getElementById('breath-count').textContent = remaining > 0 ? remaining : '';
+      if (remaining <= 0) clearInterval(countInterval);
+    }, 1000);
+    breathPhaseTimer = setTimeout(() => {
+      clearInterval(countInterval);
+      phaseIdx++;
+      runPhase();
+    }, phase.duration);
+  }
+  runPhase();
+}
+
+// ===== QUIZ =====
+function initQuiz() {
+  currentQuizQ = 0; quizScore = 0; quizAnswered = false;
+  document.getElementById('quiz-result').classList.remove('show');
+  document.getElementById('quiz-main').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizData[currentQuizQ];
+  document.getElementById('quiz-progress-text').textContent = `Pertanyaan ${currentQuizQ + 1} dari ${quizData.length}`;
+  document.getElementById('quiz-score-display').textContent = `Skor: ${quizScore}`;
+  document.getElementById('quiz-progress-bar').style.width = `${((currentQuizQ + 1) / quizData.length) * 100}%`;
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-feedback').classList.remove('show', 'correct', 'wrong');
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('quiz-next-btn').classList.remove('show');
+  quizAnswered = false;
+  document.getElementById('quiz-options').innerHTML = q.options.map((opt, i) =>
+    `<button class="quiz-option" id="quiz-opt-${i}" onclick="answerQuiz(${i})">${opt}</button>`
+  ).join('');
+}
+
+function answerQuiz(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizData[currentQuizQ];
+  const isCorrect = idx === q.correct;
+  if (isCorrect) quizScore++;
+  document.querySelectorAll('.quiz-option').forEach((btn, i) => {
+    btn.classList.add('disabled');
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === idx && !isCorrect) btn.classList.add('wrong');
+  });
+  const fb = document.getElementById('quiz-feedback');
+  fb.textContent = (isCorrect ? '✅ Benar! ' : '❌ Kurang tepat. ') + q.explanation;
+  fb.classList.add('show', isCorrect ? 'correct' : 'wrong');
+  document.getElementById('quiz-score-display').textContent = `Skor: ${quizScore}`;
+  document.getElementById('quiz-next-btn').classList.add('show');
+  document.getElementById('quiz-next-btn').textContent = currentQuizQ < quizData.length - 1 ? 'Pertanyaan Berikutnya →' : '🏁 Lihat Hasil';
+}
+
+function nextQuestion() {
+  currentQuizQ++;
+  if (currentQuizQ >= quizData.length) showQuizResult();
+  else renderQuestion();
+}
+
+function showQuizResult() {
+  document.getElementById('quiz-main').style.display = 'none';
+  const resultEl = document.getElementById('quiz-result');
+  resultEl.classList.add('show');
+  const pct = Math.round((quizScore / quizData.length) * 100);
+  document.getElementById('quiz-result-score').textContent = `${quizScore}/${quizData.length}`;
+  let stars = ''; let label = ''; let desc = '';
+  if (pct >= 90) { stars = '⭐⭐⭐⭐⭐'; label = 'Psikolog Sejati! 🏆'; desc = 'Luar biasa! Pengetahuanmu tentang psikologi sangat mendalam. Kamu benar-benar menguasai materi ini!'; }
+  else if (pct >= 70) { stars = '⭐⭐⭐⭐'; label = 'Cerdas! 🎉'; desc = 'Bagus sekali! Kamu memiliki pemahaman yang solid tentang psikologi. Terus eksplorasi dan pelajari lebih dalam!'; }
+  else if (pct >= 50) { stars = '⭐⭐⭐'; label = 'Cukup Baik! 👍'; desc = 'Kamu sudah di jalur yang benar! Lanjutkan belajar dan baca lebih banyak tentang topik psikologi yang menarik bagimu.'; }
+  else { stars = '⭐⭐'; label = 'Terus Belajar! 💪'; desc = 'Jangan menyerah! Psikologi adalah dunia yang sangat menarik untuk dijelajahi. Coba lagi dan baca materi lebih dalam ya!'; }
+  document.getElementById('quiz-stars').textContent = stars;
+  document.getElementById('quiz-result-label').textContent = label;
+  document.getElementById('quiz-result-desc').textContent = desc;
+}
+
+function restartQuiz() { initQuiz(); }
+
+// ===== SELF-CARE =====
+function getSelfcareKey() { return 'psyrofories_selfcare_' + new Date().toDateString(); }
+function getSelfcareData() { return JSON.parse(localStorage.getItem(getSelfcareKey()) || '[]'); }
+
+function initSelfcare() {
+  const grid = document.getElementById('selfcare-grid');
+  const saved = getSelfcareData();
+  grid.innerHTML = selfcareItems.map((item, i) => {
+    const isChecked = saved.includes(i);
+    return `
+      <div class="selfcare-item ${isChecked ? 'checked' : ''}" id="selfcare-item-${i}" onclick="toggleSelfcare(${i})">
+        <div class="selfcare-checkbox">
+          <span class="selfcare-check-icon">✓</span>
+        </div>
+        <span class="selfcare-item-text">${item.icon} ${item.text}</span>
+      </div>
+    `;
+  }).join('');
+  updateSelfcareProgress();
+}
+
+function toggleSelfcare(idx) {
+  const saved = getSelfcareData();
+  const itemEl = document.getElementById(`selfcare-item-${idx}`);
+  if (saved.includes(idx)) {
+    const updated = saved.filter(i => i !== idx);
+    localStorage.setItem(getSelfcareKey(), JSON.stringify(updated));
+    itemEl.classList.remove('checked');
+  } else {
+    saved.push(idx);
+    localStorage.setItem(getSelfcareKey(), JSON.stringify(saved));
+    itemEl.classList.add('checked');
+  }
+  updateSelfcareProgress();
+}
+
+function updateSelfcareProgress() {
+  const saved = getSelfcareData();
+  const count = saved.length;
+  const total = selfcareItems.length;
+  const pct = Math.round((count / total) * 100);
+  document.getElementById('selfcare-percent').textContent = pct + '%';
+  const circumference = 2 * Math.PI * 60;
+  const offset = circumference - (pct / 100) * circumference;
+  document.getElementById('selfcare-ring-circle').style.strokeDashoffset = offset;
+  const msgIdx = Math.min(Math.floor((count / total) * (selfcareMessages.length - 1)), selfcareMessages.length - 1);
+  document.getElementById('selfcare-msg').textContent = selfcareMessages[msgIdx];
+}
+
+function resetSelfcare() {
+  localStorage.removeItem(getSelfcareKey());
+  initSelfcare();
+  showToast('Checklist di-reset untuk hari ini! 🔄', '');
+}
+
+// ===== TOAST =====
+function showToast(msg, type = '') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast' + (type ? ' ' + type : '');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
